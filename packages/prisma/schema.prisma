@@ -1,0 +1,239 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Multi-tenant ─────────────────────────────────────────────
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  cnpj      String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  patients  Patient[]
+  records   AnesthesiaRecord[]
+  templates PdfTemplate[]
+  auditLogs AuditLog[]
+}
+
+// ─── Auth ─────────────────────────────────────────────────────
+enum Role {
+  ADMIN
+  DOCTOR
+  ASSISTANT
+}
+
+model User {
+  id             String   @id @default(cuid())
+  organizationId String
+  email          String   @unique
+  passwordHash   String
+  name           String
+  crm            String?
+  role           Role     @default(DOCTOR)
+  whatsappNumber String?  @unique
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  records       AnesthesiaRecord[]
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+
+  @@index([organizationId])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─── Pacientes ────────────────────────────────────────────────
+enum Sex {
+  M
+  F
+  OTHER
+}
+
+model Patient {
+  id              String    @id @default(cuid())
+  organizationId  String
+  fullName        String
+  birthDate       DateTime
+  cpf             String
+  sex             Sex
+  phone           String?
+  email           String?
+  address         Json?
+  insurance       String?
+  medicalNotes    String?
+  clinicalHistory Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  records      AnesthesiaRecord[]
+
+  @@unique([organizationId, cpf])
+  @@index([organizationId, fullName])
+  @@index([organizationId, deletedAt])
+}
+
+// ─── Ficha Anestésica ────────────────────────────────────────
+enum AnesthesiaType {
+  GENERAL
+  REGIONAL
+  LOCAL
+  SEDATION
+  COMBINED
+}
+
+enum RecordStatus {
+  DRAFT
+  FINALIZED
+  ARCHIVED
+}
+
+model AnesthesiaRecord {
+  id             String   @id @default(cuid())
+  organizationId String
+  patientId      String
+  doctorId       String
+  templateId     String?
+
+  hospital       String
+  procedure      String
+  anesthesiaType AnesthesiaType
+  scheduledAt    DateTime
+  startedAt      DateTime?
+  finishedAt     DateTime?
+
+  medications   Json
+  vitalSigns    Json
+  observations  String?
+  signatureData String?
+
+  // Blocos opcionais usados quando o template exige (ex: ficha Dr. Bruno Maciel)
+  nursing       Json? // { ward, bed, recordNumber }
+  admissionVitals Json? // { bloodPressure, pulse, respiration, temperature, weight, height }
+  preOpExams    Json? // { bloodType, redCells, hemoglobin, hematocrit, glucose, urea, others, urine }
+  physicalExam  Json? // { respiratory, asthma, bronchitis, circulatory, ecg, digestive, teeth, neck, urinary, mentalState, ataraxics, corticoids, allergy, hypotensors }
+  preOp         Json? // { diagnosis, physicalStatus, risk, previousAnesthesia, preMedication, applied, effect }
+  induction     Json? // { satisfactory, excitation, cough, laryngospasm, slow, nausea, vomiting }
+  maintenance   Json? // { satisfactory, reasonIfNot }
+  recovery      Json? // { reflexes, obstruction, co2, excitation, nausea, vomiting, others, withCannula, toBed, conditions }
+  conclusion    Json? // { position, agents, cannula, technique, operation, surgeons, anesthesists }
+
+  status    RecordStatus @default(DRAFT)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patient      Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor       User             @relation(fields: [doctorId], references: [id])
+  template     PdfTemplate?     @relation(fields: [templateId], references: [id])
+  pdfVersions  PdfVersion[]
+  revisions    RecordRevision[]
+
+  @@index([organizationId, patientId])
+  @@index([organizationId, scheduledAt])
+  @@index([organizationId, status])
+}
+
+model RecordRevision {
+  id        String   @id @default(cuid())
+  recordId  String
+  userId    String
+  diff      Json
+  reason    String?
+  createdAt DateTime @default(now())
+
+  record AnesthesiaRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([recordId])
+}
+
+// ─── PDF Templates ───────────────────────────────────────────
+enum PdfTemplateMode {
+  ACROFORM // preenche campos AcroForm existentes no PDF
+  OVERLAY  // desenha texto por cima do PDF em coordenadas (x,y)
+}
+
+model PdfTemplate {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  version        Int      @default(1)
+  storageKey     String
+  mode           PdfTemplateMode @default(ACROFORM)
+  fieldMapping   Json     // ACROFORM: { fieldName: dataPath } | OVERLAY: { id: { dataPath, x, y, page, fontSize } }
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  records      AnesthesiaRecord[]
+
+  @@index([organizationId, active])
+}
+
+model PdfVersion {
+  id          String   @id @default(cuid())
+  recordId    String
+  version     Int
+  storageKey  String
+  sizeBytes   Int
+  generatedBy String
+  createdAt   DateTime @default(now())
+
+  record AnesthesiaRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@unique([recordId, version])
+  @@index([recordId])
+}
+
+// ─── Auditoria ───────────────────────────────────────────────
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String?
+  action         String
+  entityType     String
+  entityId       String
+  metadata       Json?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+}
+
+// ─── WhatsApp ────────────────────────────────────────────────
+model WhatsAppSession {
+  id           String   @id @default(cuid())
+  phoneNumber  String   @unique
+  userId       String?
+  state        Json?
+  lastActivity DateTime @default(now())
+  createdAt    DateTime @default(now())
+}
