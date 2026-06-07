@@ -17,7 +17,8 @@ async function handleLogin() {
   error.value = '';
   try {
     await auth.login({ email: email.value, password: password.value });
-    const redirect = (route.query.redirect as string) ?? '/dashboard';
+    // #const redirect = (route.query.redirect as string) ?? '/dashboard';
+    const redirect = '/dashboard';
     router.push(redirect);
   } catch (e: any) {
     error.value = e.response?.data?.message ?? 'Erro ao entrar';

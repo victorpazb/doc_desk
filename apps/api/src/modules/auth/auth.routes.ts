@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+  import type { FastifyInstance } from 'fastify';
 import { loginSchema, refreshSchema } from '@doc-desk/shared';
 import { AuthService } from './auth.service';
 

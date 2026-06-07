@@ -6,7 +6,7 @@ const auth = useAuthStore();
 const router = useRouter();
 
 async function handleLogout() {
-  await auth.logout();
+  // await auth.logout();
   router.push({ name: 'login' });
 }
 
