@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="760" fill="#f8fafc"/>
+  <text x="40" y="44" font-size="26" font-weight="700" fill="#0f172a">DocDesk — Arquitetura (alto nível)</text>
+  <text x="40" y="70" font-size="14" fill="#64748b">Modo local (sem Docker): tudo roda só com Node + pnpm</text>
+
+  <!-- NAVEGADOR -->
+  <rect x="40" y="100" width="620" height="120" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="60" y="128" font-size="16" font-weight="700" fill="#1e3a8a">NAVEGADOR — Frontend (http://localhost:5173)</text>
+  <g font-size="12.5" fill="#1e40af">
+    <rect x="60" y="146" width="86" height="52" rx="8" fill="#dbeafe"/><text x="103" y="170" text-anchor="middle">Vue 3</text><text x="103" y="187" text-anchor="middle" font-size="10" fill="#3b82f6">SPA</text>
+    <rect x="156" y="146" width="86" height="52" rx="8" fill="#dbeafe"/><text x="199" y="170" text-anchor="middle">Vite</text><text x="199" y="187" text-anchor="middle" font-size="10" fill="#3b82f6">dev/build</text>
+    <rect x="252" y="146" width="86" height="52" rx="8" fill="#dbeafe"/><text x="295" y="170" text-anchor="middle">Pinia</text><text x="295" y="187" text-anchor="middle" font-size="10" fill="#3b82f6">estado</text>
+    <rect x="348" y="146" width="86" height="52" rx="8" fill="#dbeafe"/><text x="391" y="170" text-anchor="middle">Vue Router</text><text x="391" y="187" text-anchor="middle" font-size="10" fill="#3b82f6">rotas</text>
+    <rect x="444" y="146" width="86" height="52" rx="8" fill="#dbeafe"/><text x="487" y="170" text-anchor="middle">Tailwind</text><text x="487" y="187" text-anchor="middle" font-size="10" fill="#3b82f6">CSS</text>
+    <rect x="540" y="146" width="100" height="52" rx="8" fill="#dbeafe"/><text x="590" y="170" text-anchor="middle">Axios</text><text x="590" y="187" text-anchor="middle" font-size="10" fill="#3b82f6">HTTP client</text>
+  </g>
+
+  <!-- seta navegador -> API -->
+  <line x1="350" y1="220" x2="350" y2="284" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="364" y="256" font-size="12.5" fill="#334155">HTTP REST  •  /api/v1  •  JSON  •  JWT (Bearer)</text>
+
+  <!-- API -->
+  <rect x="40" y="286" width="620" height="150" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="60" y="314" font-size="16" font-weight="700" fill="#065f46">API — Fastify (http://localhost:3000)</text>
+  <text x="60" y="334" font-size="12" fill="#047857">Servidor HTTP que recebe as requisições, valida, aplica regras e fala com o banco</text>
+  <g font-size="12.5" fill="#065f46">
+    <rect x="60" y="350" width="104" height="50" rx="8" fill="#d1fae5"/><text x="112" y="372" text-anchor="middle">Node + TS</text><text x="112" y="389" text-anchor="middle" font-size="10" fill="#059669">runtime</text>
+    <rect x="174" y="350" width="104" height="50" rx="8" fill="#d1fae5"/><text x="226" y="372" text-anchor="middle">Zod</text><text x="226" y="389" text-anchor="middle" font-size="10" fill="#059669">validação</text>
+    <rect x="288" y="350" width="104" height="50" rx="8" fill="#d1fae5"/><text x="340" y="372" text-anchor="middle">@fastify/jwt</text><text x="340" y="389" text-anchor="middle" font-size="10" fill="#059669">auth</text>
+    <rect x="402" y="350" width="104" height="50" rx="8" fill="#d1fae5"/><text x="454" y="372" text-anchor="middle">Prisma</text><text x="454" y="389" text-anchor="middle" font-size="10" fill="#059669">ORM</text>
+    <rect x="516" y="350" width="124" height="50" rx="8" fill="#d1fae5"/><text x="578" y="372" text-anchor="middle">Pino</text><text x="578" y="389" text-anchor="middle" font-size="10" fill="#059669">logs</text>
+  </g>
+
+  <!-- setas API -> camadas de dados -->
+  <line x1="150" y1="436" x2="150" y2="498" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="86" y="470" font-size="11" fill="#334155">Prisma ORM</text>
+  <line x1="350" y1="436" x2="350" y2="498" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="300" y="470" font-size="11" fill="#334155">fs (disco)</text>
+  <line x1="560" y1="436" x2="560" y2="498" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="512" y="463" font-size="11" fill="#334155">ao finalizar</text>
+  <text x="520" y="477" font-size="11" fill="#334155">a ficha</text>
+
+  <!-- camadas de dados -->
+  <rect x="60" y="500" width="180" height="92" rx="10" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+  <text x="150" y="528" text-anchor="middle" font-size="14" font-weight="700" fill="#854d0e">SQLite</text>
+  <text x="150" y="548" text-anchor="middle" font-size="11" fill="#a16207">Banco de dados</text>
+  <text x="150" y="566" text-anchor="middle" font-size="10" fill="#a16207">packages/prisma/dev.db</text>
+  <text x="150" y="582" text-anchor="middle" font-size="10" fill="#a16207">(1 arquivo)</text>
+
+  <rect x="260" y="500" width="180" height="92" rx="10" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+  <text x="350" y="528" text-anchor="middle" font-size="14" font-weight="700" fill="#854d0e">Storage local</text>
+  <text x="350" y="548" text-anchor="middle" font-size="11" fill="#a16207">PDFs e templates</text>
+  <text x="350" y="566" text-anchor="middle" font-size="10" fill="#a16207">pasta storage/</text>
+  <text x="350" y="582" text-anchor="middle" font-size="10" fill="#a16207">servido por /files/:token</text>
+
+  <rect x="460" y="500" width="200" height="92" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+  <text x="560" y="528" text-anchor="middle" font-size="14" font-weight="700" fill="#9d174d">Geração de PDF</text>
+  <text x="560" y="548" text-anchor="middle" font-size="11" fill="#be185d">inline, na própria API</text>
+  <text x="560" y="566" text-anchor="middle" font-size="10" fill="#be185d">pdf-lib (sem Chromium)</text>
+  <text x="560" y="582" text-anchor="middle" font-size="10" fill="#be185d">sem Redis / sem worker</text>
+
+  <!-- PAINEL PRODUÇÃO -->
+  <rect x="700" y="100" width="380" height="492" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="720" y="128" font-size="15" font-weight="700" fill="#334155">MODO PRODUÇÃO (com Docker)</text>
+  <text x="720" y="148" font-size="11.5" fill="#64748b">As mesmas peças, trocadas por serviços em containers:</text>
+
+  <g font-size="12.5">
+    <rect x="720" y="166" width="340" height="60" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="736" y="190" fill="#854d0e" font-weight="600">SQLite</text>
+    <text x="820" y="190" fill="#475569">→  PostgreSQL 16</text>
+    <text x="736" y="212" font-size="10.5" fill="#94a3b8">trocar provider no schema.prisma + DATABASE_URL</text>
+
+    <rect x="720" y="236" width="340" height="60" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="736" y="260" fill="#9d174d" font-weight="600">PDF inline</text>
+    <text x="820" y="260" fill="#475569">→  Redis + BullMQ + Worker</text>
+    <text x="736" y="282" font-size="10.5" fill="#94a3b8">fila assíncrona; app apps/worker processa os jobs</text>
+
+    <rect x="720" y="306" width="340" height="60" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="736" y="330" fill="#854d0e" font-weight="600">Storage local</text>
+    <text x="820" y="330" fill="#475569">→  MinIO / S3 (R2)</text>
+    <text x="736" y="352" font-size="10.5" fill="#94a3b8">objetos em bucket; URLs assinadas temporárias</text>
+
+    <rect x="720" y="376" width="340" height="60" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="736" y="400" fill="#1e3a8a" font-weight="600">WhatsApp (stub)</text>
+    <text x="820" y="400" fill="#475569">→  Evolution API</text>
+    <text x="736" y="422" font-size="10.5" fill="#94a3b8">recebe webhooks e envia mensagens/documentos</text>
+  </g>
+
+  <rect x="720" y="452" width="340" height="120" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="736" y="476" font-size="12.5" font-weight="700" fill="#92400e">Papel do Docker</text>
+  <text x="736" y="497" font-size="11" fill="#92400e">Docker NÃO roda o código da aplicação no dev.</text>
+  <text x="736" y="514" font-size="11" fill="#92400e">Ele só sobe a INFRAESTRUTURA (Postgres, Redis,</text>
+  <text x="736" y="531" font-size="11" fill="#92400e">MinIO, Evolution) em containers isolados.</text>
+  <text x="736" y="552" font-size="11" fill="#92400e">No modo local trocamos essa infra por equivalentes</text>
+  <text x="736" y="569" font-size="11" fill="#92400e">embutidos no Node — por isso dispensa o Docker.</text>
+
+  <text x="40" y="630" font-size="12" fill="#64748b">Fluxo: o navegador (Vue) faz chamadas HTTP → a API (Fastify) valida com Zod, autentica com JWT, aplica regras →</text>
+  <text x="40" y="650" font-size="12" fill="#64748b">persiste no SQLite via Prisma, guarda PDFs no disco e gera o PDF na hora de finalizar a ficha.</text>
+</svg>

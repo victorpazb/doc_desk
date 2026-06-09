@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm -v)",
+      "PowerShell($env:WSL_UTF8=1; Write-Output \"=== distros instaladas ===\"; wsl -l -v 2>&1; Write-Output \"=== status ===\"; wsl --status 2>&1)"
+    ]
+  }
+}
